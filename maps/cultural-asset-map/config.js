@@ -12,9 +12,10 @@
 //
 // Part 2 (MAP-SPECIFIC EXTRAS, bottom of this file) adds features
 // the shared map.js does not have, for THIS map only:
-//   - category shapes: filled for Primary Stops, outline for
-//     Secondary Stops, plus a "×2" badge for multi-walk assets
-//   - walk + category filtering (non-matching stops fade)
+//   - a filled color + shape for each category
+//   - walk filter: shows the route, highlights its main stops
+//     (listed in content.js) and fades everything else
+//   - category filtering
 //   - optional districts and corridors layers
 //   - hover grow, selected-point ring, fit to points
 //   - zoom limits and a lighter, gray version of the basemap
@@ -32,30 +33,32 @@
 
     // One entry per Category value (must match the data exactly).
     // "key" is a short internal name used for symbol images.
+    // Blue, orange, green and yellow are the MAS colors.
     const CATEGORIES = [
-        { value: "Culture & Heritage", key: "culture",      color: "#23418A", shape: "cross" },
-        { value: "Institutions",       key: "institutions", color: "#F15F22", shape: "triangle" },
-        { value: "Public Space",       key: "publicspace",  color: "#73BB44", shape: "circle" },
-        { value: "Local Economy",      key: "economy",      color: "#589BD4", shape: "square" }
+        { value: "Culture & Community",                 key: "culture",      color: "#589BD4", shape: "cross" },
+        { value: "Faith Centers",                       key: "faith",        color: "#F15F22", shape: "triangle" },
+        { value: "Housing",                             key: "housing",      color: "#F6698C", shape: "pentagon" },
+        { value: "Parks and Open Space",                key: "parks",        color: "#73BB44", shape: "circle" },
+        { value: "Public Institutions & Infrastructure", key: "institutions", color: "#FFCA09", shape: "diamond" },
+        { value: "Small Businesses",                    key: "business",     color: "#9A80B3", shape: "square" }
     ];
 
+    // Places left out when the map zooms to show everything, because
+    // they are far from the rest (they are still on the map + list).
+    // 13 = Queens Pride House, in Kew Gardens
+    const OVERVIEW_SKIP_IDS = [13];
+
     const SYMBOL = {
-        // Primary Stop: filled shape with a white halo
-        primarySize: 22,
-        primaryHalo: 2,
+        size: 20,
+        halo: 2,             // white edge around each shape
 
-        // Secondary Stop: smaller, outline only (thin white halo
-        // underneath so light colors stay visible)
-        secondarySize: 15,
-        secondaryStroke: 2.25,
-        secondaryHalo: 1,
+        // Smaller when zoomed out, so busy blocks overlap less
+        overviewScale: 0.72, // size at overviewZoom and below
+        overviewZoom: 13.5,
+        fullZoom: 15.5,      // full size from this zoom in
 
-        // Opacity of stops that are not on the selected walk
+        // Opacity of places that are not on the selected walk
         fadedOpacity: 0.2,
-
-        // Badge for assets seen on 2+ walks ("×2")
-        badgeColor: "#2E2B29",
-        badgeTextColor: "#ffffff",
 
         // Hover effect: how much larger a symbol grows, and how
         // long the grow takes (ms)
@@ -81,8 +84,8 @@
 
     // Walking routes and the IBX line (all drawn under the points).
     const ROUTES = {
-        // One line file per walk; the number matches the data's
-        // Walks field (1 = Walk A, 2 = Walk B, ...).
+        // One line file per walk; the number matches "number" in
+        // content.js (1 = Walk A, 2 = Walk B, ...).
         walkFiles: {
             1: "./data/walk-1.geojson",
             2: "./data/walk-2.geojson",
@@ -99,7 +102,7 @@
 
         ibxFile: "./data/ibx-corridor.geojson",
         ibxStationsFile: "./data/ibx-stations.geojson",
-        ibxColor: "#FFCA09",         // MAS yellow
+        ibxColor: "#555555",         // dark gray
         ibxCasing: null,             // edge color around the line (null = none)
         ibxStationRadius: 6.5,       // a bit wider than the line so stops read
         ibxStationStroke: 0,         // station outline width (0 = none)
@@ -130,7 +133,7 @@
     const MAX_ZOOM = 18;
     const FIT_MAX_ZOOM = 16.5;
 
-    // Walk numbers in the data -> letters (from content.js)
+    // Walk letters, names and main stops (from content.js)
     const WALKS = ((window.CAM_CONTENT && window.CAM_CONTENT.walks) || []);
 
 
@@ -141,23 +144,18 @@
     const LAYER_ID = "cultural_assets";
     const HIT_LAYER_ID = "cultural_assets_hit";
     const FOCUS_LAYER_ID = "cultural_assets_focus";
-    const BADGE_LAYER_ID = "cultural_assets_badge";
     const RING_LAYER_ID = "cultural_assets_selected";
     const SOURCE_ID = `${LAYER_ID}_source`;   // name map.js gives the data source
     const ID_FIELD = "OBJECTID";              // unique id per point
 
-    const isSecondary = ["==", ["get", "Type"], "Secondary Stop"];
-
-    // Picks the symbol image for each point, e.g. "cam-culture-p"
-    // (p = primary / filled, s = secondary / outline).
+    // Picks the symbol image for each point, e.g. "cam-culture"
     const iconExpression = [
         "concat",
         "cam-",
         ["match", ["get", "Category"],
             ...CATEGORIES.flatMap((c) => [c.value, c.key]),
             "other"
-        ],
-        ["case", isSecondary, "-s", "-p"]
+        ]
     ];
 
     window.mapConfig = {
@@ -256,24 +254,37 @@
             const half = size * 0.44;
             ctx.rect(c - half, c - half, half * 2, half * 2);
         }
+        else if (shape === "diamond") {
+            const h = size * 0.56;
+            ctx.moveTo(c, c - h);
+            ctx.lineTo(c + h, c);
+            ctx.lineTo(c, c + h);
+            ctx.lineTo(c - h, c);
+            ctx.closePath();
+        }
+        else if (shape === "pentagon") {
+            // Slightly house-like: pitched top, flat base
+            const h = size * 0.5;
+            ctx.moveTo(c, c - h * 1.08);
+            ctx.lineTo(c + h, c - h * 0.15);
+            ctx.lineTo(c + h * 0.8, c + h * 0.92);
+            ctx.lineTo(c - h * 0.8, c + h * 0.92);
+            ctx.lineTo(c - h, c - h * 0.15);
+            ctx.closePath();
+        }
         else {
             ctx.arc(c, c, size / 2, 0, Math.PI * 2);
         }
     }
 
-    // Draws one symbol on a canvas.
-    //   style "filled":  solid shape with a white halo (Primary Stop)
-    //   style "outline": colored outline, transparent inside
-    //                    (Secondary Stop)
-    function drawSymbol(shape, color, style, ratio, scale) {
+    // Draws one symbol on a canvas: a solid shape, white edge.
+    function drawSymbol(shape, color, ratio, scale) {
 
         ratio = ratio || 2;
         scale = scale || 1;
 
-        const filled = style !== "outline";
-        const size = (filled ? SYMBOL.primarySize : SYMBOL.secondarySize) * scale;
-        const halo = (filled ? SYMBOL.primaryHalo : SYMBOL.secondaryHalo) * scale;
-        const stroke = SYMBOL.secondaryStroke * scale;
+        const size = SYMBOL.size * scale;
+        const halo = SYMBOL.halo * scale;
 
         const pad = halo * 2 + 2;          // room for sharp halo corners
         const box = size + pad * 2;
@@ -286,74 +297,14 @@
         ctx.lineJoin = "miter";
         ctx.miterLimit = 10;
 
-        const c = box / 2;
-
-        if (filled) {
-            traceShape(ctx, shape, c, size);
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = halo * 2;
-            ctx.stroke();
-            ctx.fillStyle = color;
-            ctx.fill();
-        } else {
-            // Shrink the path so the outline stays inside "size"
-            const inset = shape === "triangle" ? stroke * Math.sqrt(3) : stroke;
-            traceShape(ctx, shape, c, size - inset);
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = stroke + halo * 2;
-            ctx.stroke();
-            ctx.strokeStyle = color;
-            ctx.lineWidth = stroke;
-            ctx.stroke();
-        }
+        traceShape(ctx, shape, box / 2, size);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = halo * 2;
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.fill();
 
         canvas.style.width = canvas.style.height = `${box}px`;
-        return canvas;
-    }
-
-    // "×2" badge for assets on 2+ walks.
-    function drawBadge(count, ratio) {
-
-        const text = `×${count}`;
-        const font = `700 10px "Libre Franklin", Arial, sans-serif`;
-
-        const measure = document.createElement("canvas").getContext("2d");
-        measure.font = font;
-        const textWidth = measure.measureText(text).width;
-
-        const h = 15;
-        const w = Math.max(h, Math.ceil(textWidth + 9));
-        const border = 1.5;
-        const boxW = w + border * 2;
-        const boxH = h + border * 2;
-
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.ceil(boxW * ratio);
-        canvas.height = Math.ceil(boxH * ratio);
-
-        const ctx = canvas.getContext("2d");
-        ctx.scale(ratio, ratio);
-
-        const r = h / 2;
-        ctx.beginPath();
-        ctx.moveTo(border + r, border);
-        ctx.lineTo(border + w - r, border);
-        ctx.arc(border + w - r, border + r, r, -Math.PI / 2, Math.PI / 2);
-        ctx.lineTo(border + r, border + h);
-        ctx.arc(border + r, border + r, r, Math.PI / 2, Math.PI * 1.5);
-        ctx.closePath();
-        ctx.fillStyle = SYMBOL.badgeColor;
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = border;
-        ctx.stroke();
-
-        ctx.font = font;
-        ctx.fillStyle = SYMBOL.badgeTextColor;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(text, boxW / 2, boxH / 2 + 0.5);
-
         return canvas;
     }
 
@@ -553,7 +504,7 @@
 
 
     // ----------------------------------------------------
-    // DATA: walk numbers -> letters, ids for each point
+    // DATA: ids for each point, and the walks it is a main stop on
     // ----------------------------------------------------
 
     function walkLetter(number) {
@@ -570,20 +521,17 @@
             const p = f.properties || {};
             const id = Number(p[ID_FIELD]);
 
-            const letters = String(p.Walks ?? "")
-                .split(",")
-                .map((w) => w.trim())
-                .filter((w) => w !== "")
-                .map(walkLetter);
+            // Main stops are listed per walk in content.js
+            const letters = WALKS
+                .filter((w) => (w.stops || []).includes(id))
+                .map((w) => w.letter);
 
             f.id = id;                       // lets the map track each point
-            p.WalkLetters = letters.join(" · ");
 
             assets.push({
                 id: id,
                 name: p.Name || "(Unnamed)",
                 category: p.Category,
-                type: p.Type,
                 walks: letters,
                 coordinates: f.geometry && f.geometry.coordinates,
                 properties: p
@@ -607,7 +555,6 @@
         symbol: SYMBOL,
         areaSettings: AREAS,
         drawSymbol: drawSymbol,
-        drawBadge: drawBadge,
         ready: new Promise((resolve) => { resolveReady = resolve; }),
 
         // panel.js replaces this so fits leave room for the panel
@@ -665,7 +612,7 @@
 
             const ratio = 4;   // extra resolution so symbols stay crisp
 
-            const symbol = /^cam-([a-z]+)-([ps])$/.exec(e.id);
+            const symbol = /^cam-([a-z]+)$/.exec(e.id);
             if (symbol) {
                 const category =
                     CATEGORIES.find((c) => c.key === symbol[1]) ||
@@ -673,20 +620,9 @@
                 addCanvasImage(
                     map,
                     e.id,
-                    drawSymbol(
-                        category.shape,
-                        category.color,
-                        symbol[2] === "s" ? "outline" : "filled",
-                        ratio
-                    ),
+                    drawSymbol(category.shape, category.color, ratio),
                     ratio
                 );
-                return;
-            }
-
-            const badge = /^cam-badge-(\d+)$/.exec(e.id);
-            if (badge) {
-                addCanvasImage(map, e.id, drawBadge(badge[1], ratio), ratio);
             }
         });
 
@@ -706,8 +642,11 @@
             // Main symbols: hidden while "lifted" onto the focus
             // layer; faded when not on the selected walk.
             map.setLayoutProperty(LAYER_ID, "icon-ignore-placement", true);
-            map.setLayoutProperty(LAYER_ID, "symbol-sort-key",
-                ["case", isSecondary, 0, 1]);
+            map.setLayoutProperty(LAYER_ID, "icon-size", [
+                "interpolate", ["linear"], ["zoom"],
+                SYMBOL.overviewZoom, SYMBOL.overviewScale,
+                SYMBOL.fullZoom, 1
+            ]);
             map.setPaintProperty(LAYER_ID, "icon-opacity",
                 ["case", lifted, 0, dimmed, FADE, 1]);
 
@@ -748,7 +687,7 @@
             // Walking routes + IBX
             loadRoutes(map);
 
-            // Data: add ids + walk letters, then hand to the panel
+            // Data: add ids + walks, then hand to the panel
             fetch(DATA_FILE)
                 .then((response) => response.json())
                 .then((geojson) => {
@@ -760,15 +699,7 @@
                         source.setData(geojson);
                     }
 
-                    // Badges need the UI font loaded first
-                    const fontReady = document.fonts
-                        ? document.fonts.load(`700 10px "Libre Franklin"`).catch(() => null)
-                        : Promise.resolve();
-
-                    return fontReady.then(() => {
-                        addBadgeLayer(map, dimmed, FADE);
-                        resolveReady({ assets: state.assets });
-                    });
+                    resolveReady({ assets: state.assets });
                 })
                 .catch((error) => console.error("Could not load point data:", error));
 
@@ -797,28 +728,6 @@
             return ["in", ["get", "Category"], state.categoryFilter];
         }
 
-        function addBadgeLayer(map, dimmed, fade) {
-            map.addLayer({
-                id: BADGE_LAYER_ID,
-                type: "symbol",
-                source: SOURCE_ID,
-                filter: ["all",
-                    [">=", ["to-number", ["get", "WalkCount"], 1], 2],
-                    categoryFilterExpression()
-                ],
-                layout: {
-                    "icon-image": ["concat", "cam-badge-",
-                        ["to-string", ["to-number", ["get", "WalkCount"], 1]]],
-                    "icon-offset": ["case", isSecondary, ["literal", [9, -9]], ["literal", [13, -12]]],
-                    "icon-allow-overlap": true,
-                    "icon-ignore-placement": true
-                },
-                paint: {
-                    "icon-opacity": ["case", dimmed, fade, 1]
-                }
-            }, FOCUS_LAYER_ID);
-        }
-
         // Applies walk + category filters.
         //   walk: a walk letter ("B") or null for all walks
         //   categories: list of Category values to show
@@ -839,13 +748,6 @@
                         : null;
                 map.setFilter(id, base ? ["all", base, filter] : filter);
             });
-
-            if (map.getLayer(BADGE_LAYER_ID)) {
-                map.setFilter(BADGE_LAYER_ID, ["all",
-                    [">=", ["to-number", ["get", "WalkCount"], 1], 2],
-                    filter
-                ]);
-            }
 
             state.walk = walk || null;
             updateWalkRoutes();
@@ -953,9 +855,15 @@
         // Fits the view to a set of point ids (all if empty).
         camMap.fitToIds = function (ids, options) {
 
-            const list = ids && ids.length
+            let list = ids && ids.length
                 ? ids.map((id) => state.byId.get(id)).filter(Boolean)
                 : state.assets;
+
+            // Overview: leave far-away places out of the framing
+            if (!(options && options.walk)) {
+                const near = list.filter((a) => !OVERVIEW_SKIP_IDS.includes(a.id));
+                list = near.length ? near : list;
+            }
 
             const bounds = new maplibregl.LngLatBounds();
             list.forEach((a) => a.coordinates && bounds.extend(a.coordinates));

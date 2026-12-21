@@ -39,7 +39,8 @@ window.CAM_CONTENT = {
         walks: "Explore by walk",
         categories: "Asset types",
         list: "All assets",
-        searchPlaceholder: "Search assets"
+        searchPlaceholder: "Search assets",
+        quotes: "Community voices"
     },
 
     // Map layer names (the on/off switches in the panel)
@@ -57,21 +58,55 @@ window.CAM_CONTENT = {
     },
 
     // Shown at the bottom of the panel
-    credits: "Map: Municipal Art Society of New York, Livable Neighborhoods Program. Asset categories follow the Asset-Based Community Development (ABCD) framework.",
+    credits: "Map: Municipal Art Society of New York, Livable Neighborhoods Program.",
 
 
     // --------------------------------------------------------
     // WALKS
-    // "number" must match the numbers in the data's Walks field.
+    // "number" matches the route file (1 = data/walk-1.geojson).
     // "letter" is what the map shows instead of the number.
-    // Fill in name, theme and date (leave "" to hide a line).
+    // "stops" lists the walk's main stops, using each place's
+    // OBJECTID in data/cultural-assets.geojson. They are
+    // highlighted when someone picks the walk.
+    // Leave name, theme or date as "" to hide it.
     // --------------------------------------------------------
 
     walks: [
-        { number: 1, letter: "A", name: "Walk A route", theme: "", date: "October 24, 2026" },
-        { number: 2, letter: "B", name: "Walk B route", theme: "", date: "October 24, 2026" },
-        { number: 3, letter: "C", name: "Walk C route", theme: "", date: "October 24, 2026" },
-        { number: 4, letter: "D", name: "Walk D route", theme: "", date: "October 24, 2026" },
-        { number: 5, letter: "E", name: "Walk E route", theme: "", date: "October 24, 2026" }
+
+        // Jahn's, Little Colombia, A.R.T., Terraza 7, Queens Senior Care Center,
+        // Queens Public Library, Elmhurst Hospital, Moore Homestead Playground, Little Thailand Way
+        {
+            number: 1, letter: "A", name: "Walk A route", theme: "", date: "October 24, 2026",
+            stops: [68, 9, 53, 85, 94, 51, 45, 38, 10]
+        },
+
+        // Queens Public Library, Old St. James Church, Little Manila, Ready Penny Inn,
+        // Wat Buddha Thai Thavorn Vanaram, Diversity Plaza, Librería El Barco de Papel, Little Thailand Way
+        {
+            number: 2, letter: "B", name: "Walk B route", theme: "", date: "October 24, 2026",
+            stops: [51, 23, 92, 78, 26, 34, 63, 10]
+        },
+
+        // Terraza 7, Diversity Plaza, Post Office, Elmhurst Hospital, G Mart,
+        // 37th Ave Vendors, 82nd Street Commercial District
+        {
+            number: 3, letter: "C", name: "Walk C route", theme: "", date: "October 24, 2026",
+            stops: [85, 34, 52, 45, 60, 93, 91]
+        },
+
+        // Terraza 7, Espresso 77, Travers Park, Moore Homestead Playground,
+        // Community United Methodist Church and Scrabble Sign
+        {
+            number: 4, letter: "D", name: "Walk D route", theme: "", date: "October 24, 2026",
+            stops: [85, 5, 39, 38, 18]
+        },
+
+        // Terraza 7, Little Manila, Librería El Barco de Papel, Dunningham Triangle,
+        // 82nd Street Commercial District, The Chateau, The Towers, 34th Avenue Open Street,
+        // 78th Street Playstreet, Community United Methodist Church and Scrabble Sign
+        {
+            number: 5, letter: "E", name: "Walk E route", theme: "", date: "October 24, 2026",
+            stops: [85, 92, 63, 35, 91, 32, 33, 43, 44, 18]
+        }
     ]
 };

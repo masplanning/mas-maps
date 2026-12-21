@@ -76,15 +76,9 @@
             { value, color: "#999999", shape: "circle", key: "other" };
     }
 
-    function symbolCanvas(category, type, scale) {
+    function symbolCanvas(category, scale) {
         const c = categoryInfo(category);
-        const canvas = api.drawSymbol(
-            c.shape,
-            c.color,
-            type === "Secondary Stop" ? "outline" : "filled",
-            3,
-            scale || 0.8
-        );
+        const canvas = api.drawSymbol(c.shape, c.color, 3, scale || 0.8);
         canvas.setAttribute("aria-hidden", "true");
         canvas.classList.add("cam-symbol");
         return canvas;
@@ -229,27 +223,12 @@
                 "data-category": c.value,
                 onclick: () => toggleCategory(c.value)
             }, [
-                symbolCanvas(c.value, "Primary Stop", 0.8),
+                symbolCanvas(c.value, 0.88),
                 el("span", { class: "cam-cat-label", text: c.value }),
                 el("span", { class: "cam-cat-count", text: String(count) }),
                 el("span", { class: "cam-cat-check", "aria-hidden": "true" })
             ]);
         });
-
-        const key = el("ul", { class: "cam-key", "aria-label": "Symbol key" }, [
-            el("li", {}, [
-                symbolCanvas("Culture & Heritage", "Primary Stop", 0.7),
-                el("span", { text: "Primary stop (filled)" })
-            ]),
-            el("li", {}, [
-                symbolCanvas("Culture & Heritage", "Secondary Stop", 0.85),
-                el("span", { text: "Secondary stop (outline)" })
-            ]),
-            el("li", {}, [
-                badgeCanvas(2),
-                el("span", { text: "Seen on 2 or more walks (number of walks)" })
-            ])
-        ]);
 
         ui.areaKey = el("div", { class: "cam-areas", hidden: true });
 
@@ -257,7 +236,6 @@
             el("h2", { id: "cam-cats-h", text: (CONTENT.headings || {}).categories || "Asset types" }),
             el("p", { class: "cam-hint", text: "Select a type to show or hide it." }),
             el("div", { class: "cam-cats", role: "group", "aria-labelledby": "cam-cats-h" }, ui.categoryButtons),
-            key,
             ui.areaKey
         ]);
 
@@ -301,13 +279,8 @@
                     onfocus: () => api.setHighlight(asset.id),
                     onblur: () => api.setHighlight(null)
                 }, [
-                    symbolCanvas(asset.category, asset.type, 0.7),
-                    el("span", { class: "cam-item-name", text: asset.name }),
-                    el("span", {
-                        class: "cam-item-walks",
-                        text: asset.walks.join(" · "),
-                        "aria-label": `Walks ${asset.walks.join(", ")}`
-                    })
+                    symbolCanvas(asset.category, 0.77),
+                    el("span", { class: "cam-item-name", text: asset.name })
                 ]);
                 const li = el("li", {}, [button]);
                 ui.items.set(asset.id, { li, button, asset });
@@ -346,15 +319,6 @@
             el("dt", { text: label }),
             el("dd", { text: String(value) })
         ]);
-    }
-
-    function badgeCanvas(count) {
-        const canvas = api.drawBadge(count, 3);
-        canvas.style.width = `${canvas.width / 3}px`;
-        canvas.style.height = `${canvas.height / 3}px`;
-        canvas.setAttribute("aria-hidden", "true");
-        canvas.classList.add("cam-badge");
-        return canvas;
     }
 
     function buildWalkChips(className) {
@@ -434,7 +398,9 @@
         // Walk details
         if (state.walk) {
             const w = walkInfo(state.walk);
-            const lines = [w.theme, w.date].filter((t) => t && String(t).trim());
+            const stops = state.assets.filter((a) => a.walks.includes(state.walk)).length;
+            const lines = [w.theme, w.date, `${stops} main stops`]
+                .filter((t) => t && String(t).trim());
             ui.walkInfo.replaceChildren(
                 el("p", { class: "cam-walk-name" }, [
                     el("span", { class: "cam-walk-letter", text: w.letter }),
@@ -448,13 +414,6 @@
         }
 
         updateList();
-
-        // Card chips reflect the current walk too
-        if (state.view === "card" && state.selected !== null) {
-            ui.card.querySelectorAll(".cam-chip").forEach((chip) => {
-                chip.setAttribute("aria-pressed", String(chip.dataset.walk === state.walk));
-            });
-        }
     }
 
     function updateList() {
@@ -537,33 +496,12 @@
         const photo = field(p, CARD_FIELDS.photo);
         const address = field(p, CARD_FIELDS.address);
         const description = field(p, CARD_FIELDS.description);
-        const quote = field(p, CARD_FIELDS.quote);
+        // Several quotes can share one field, separated by " | "
+        const quotes = field(p, CARD_FIELDS.quote)
+            .split("|").map((q) => q.trim()).filter(Boolean);
         const safePhoto = /^https?:\/\//i.test(photo) ? photo : "";
 
         const heading = el("h2", { class: "cam-card-title", tabindex: "-1", text: asset.name });
-
-        const walkChips = el("div", { class: "cam-card-walks" }, [
-            el("span", { class: "cam-card-label", text: "Seen on walks:" }),
-            el("div", { class: "cam-chips cam-chips-small", role: "group", "aria-label": "Show this walk" },
-                asset.walks.map((letter, i) => {
-                    const w = walkInfo(letter);
-                    const label = walkExtra(w)
-                        ? `Show walk ${letter}: ${walkExtra(w)}`
-                        : `Show walk ${letter}`;
-                    return [
-                        i > 0 ? el("span", { class: "cam-dot", "aria-hidden": "true", text: "·" }) : null,
-                        el("button", {
-                            class: "cam-chip",
-                            type: "button",
-                            "data-walk": letter,
-                            "aria-pressed": String(state.walk === letter),
-                            "aria-label": label,
-                            title: label,
-                            onclick: () => setWalk(letter)
-                        }, [letter])
-                    ];
-                }).flat())
-        ]);
 
         ui.card.replaceChildren(
             el("button", { class: "cam-back", type: "button", onclick: closeCard }, [
@@ -573,16 +511,17 @@
                 safePhoto ? el("img", { class: "cam-card-photo", src: safePhoto, alt: "", loading: "lazy" }) : null,
                 el("div", { class: "cam-card-tags" }, [
                     el("span", { class: "cam-tag", style: `--tag-color: ${c.color}` }, [
-                        symbolCanvas(asset.category, asset.type, 0.65),
+                        symbolCanvas(asset.category, 0.72),
                         el("span", { text: asset.category })
-                    ]),
-                    el("span", { class: "cam-type", text: asset.type === "Secondary Stop" ? "Secondary stop" : "Primary stop" })
+                    ])
                 ]),
                 Object.assign(heading, { id: "cam-card-title" }),
                 address ? el("p", { class: "cam-card-address", text: address }) : null,
                 description ? el("p", { class: "cam-card-desc", text: description }) : null,
-                quote ? el("blockquote", { class: "cam-card-quote", text: quote }) : null,
-                asset.walks.length ? walkChips : null
+                quotes.length ? el("div", { class: "cam-card-quotes" }, [
+                    el("h3", { class: "cam-card-label", text: (CONTENT.headings || {}).quotes || "Community voices" }),
+                    ...quotes.map((q) => el("blockquote", { class: "cam-card-quote", text: q }))
+                ]) : null
             ])
         );
 
@@ -862,7 +801,7 @@
                     el("h3", { class: "cam-layers-h", text: labels.heading || "Map layers" }),
                     ...rows,
                     routes && routes.walks
-                        ? el("p", { class: "cam-hint cam-layers-hint", text: "Pick a walk above to highlight its route." })
+                        ? el("p", { class: "cam-hint cam-layers-hint", text: "Pick a walk above to see its route and main stops." })
                         : null
                 );
                 ui.areaKey.hidden = false;

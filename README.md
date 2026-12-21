@@ -7,11 +7,11 @@ Repository for public MAS maps
 - **Folder:** `maps/cultural-asset-map/`
 - **Live URL:** https://masplanning.github.io/mas-maps/maps/cultural-asset-map/
 - **Data:** `maps/cultural-asset-map/data/`
-  - `cultural-assets.geojson`: 46 neighborhood places named by residents at a Livable Neighborhoods Program workshop (fields: Name, Category, Type, Walks, WalkCount)
+  - `cultural-assets.geojson`: 94 neighborhood places named by residents at a Livable Neighborhoods Program workshop (fields: OBJECTID, Name, Category, Address, Description, Quote; several quotes in one field are separated by ` | `)
   - `walk-1.geojson` … `walk-5.geojson`: the five walking tour routes (shown as Walks A–E)
   - `ibx-corridor.geojson`, `ibx-stations.geojson`: Interborough Express (IBX) line and stations
-- **Description:** Interactive asset map for Elmhurst and Jackson Heights, Queens. Assets are grouped by Asset-Based Community Development (ABCD) category; visitors can filter by walk or category, search the asset list, and open info cards. Includes a side panel (bottom sheet on phones).
-- **Editing:** panel text and walk names are in `content.js`; map styling and settings are in `config.js`. The MAS logo comes from the shared `images/` folder.
+- **Description:** Interactive asset map for Elmhurst and Jackson Heights, Queens. Assets are grouped into six categories; visitors can pick a walk to see its route and main stops, filter by category, search the asset list, and open info cards with addresses, descriptions and community quotes. Includes a side panel (bottom sheet on phones).
+- **Editing:** panel text, walk names and each walk's main stops are in `content.js`; map styling and settings are in `config.js`. The MAS logo comes from the shared `images/` folder.
 
 ### NYC Landmark Air Rights: Transfers and Remaining Capacity
 - **Folder:** `maps/landmark-air-rights/`
