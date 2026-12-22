@@ -118,7 +118,10 @@
         ibxStationStroke: 0,         // station outline width (0 = none)
         ibxStationStrokeColor: "#2E2B29",
         ibxWidth: 4,
-        ibxStationLabelsMinZoom: 13.5
+        ibxStationLabelsMinZoom: 13.5,
+        ibxLabelColor: "#000000",    // route + terminus names
+        ibxLabelSize: 13,
+        ibxLabelsMinZoom: 11.5
     };
 
     // Basemap look (this map only).
@@ -1124,10 +1127,12 @@
         const IBX_HIT = "cam_ibx_hit";
         const IBX_STATIONS = "cam_ibx_stations";
         const IBX_LABELS = "cam_ibx_labels";
+        const IBX_ROUTE_LABEL = "cam_ibx_route_label";
+        const IBX_TERMINUS_LABEL = "cam_ibx_terminus_label";
 
         const ROUTE_GROUPS = {
             walks: [WALK_CASING, WALK_LINE, WALK_HIT],
-            ibx: [IBX_CASING, IBX_LINE, IBX_HIT, IBX_STATIONS, IBX_LABELS]
+            ibx: [IBX_CASING, IBX_LINE, IBX_HIT, IBX_STATIONS, IBX_LABELS, IBX_ROUTE_LABEL, IBX_TERMINUS_LABEL]
         };
 
         camMap.routes = { walks: false, ibx: false };
@@ -1166,6 +1171,8 @@
 
             camMap.routesReady = Promise.all([Promise.all(walkJobs), Promise.all(ibxJobs)])
                 .then(([walks, [ibxLine, ibxStations]]) => {
+
+                    const ibxText = (window.CAM_CONTENT && window.CAM_CONTENT.ibx) || {};
 
                     // Layers are added bottom to top, all under the points
                     const below = RING_LAYER_ID;
@@ -1244,6 +1251,7 @@
                         map.addLayer({
                             id: IBX_LABELS, type: "symbol", source: "cam_ibx_stations",
                             minzoom: ROUTES.ibxStationLabelsMinZoom,
+                            filter: ["!=", ["get", "StationName"], ibxText.terminusStation || ""],
                             layout: {
                                 "text-field": ["to-string", ["get", "StationName"]],
                                 "text-font": ["Noto Sans Regular"],
@@ -1257,6 +1265,53 @@
                                 "text-halo-color": "rgba(255, 255, 255, 0.95)",
                                 "text-halo-width": 1.5
                             }
+                        }, below);
+                    }
+
+                    // ---- IBX names: along the line, and at the terminus
+                    const ibxLabelPaint = {
+                        "text-color": ROUTES.ibxLabelColor,
+                        "text-halo-color": "#ffffff",
+                        "text-halo-width": 2
+                    };
+                    if (ibxLine && ibxText.routeLabel) {
+                        map.addLayer({
+                            id: IBX_ROUTE_LABEL, type: "symbol", source: "cam_ibx",
+                            minzoom: ROUTES.ibxLabelsMinZoom,
+                            layout: {
+                                "symbol-placement": "line",
+                                "symbol-spacing": 300,
+                                "text-field": ibxText.routeLabel,
+                                "text-font": LABELS.font,
+                                "text-size": ROUTES.ibxLabelSize,
+                                "text-offset": [0, 1.1],     // beside the line, not on it
+                                "text-max-angle": 30
+                            },
+                            paint: ibxLabelPaint
+                        }, below);
+                    }
+                    if (ibxStations && ibxText.terminusLabel) {
+                        map.addLayer({
+                            id: IBX_TERMINUS_LABEL, type: "symbol", source: "cam_ibx_stations",
+                            minzoom: ROUTES.ibxLabelsMinZoom,
+                            filter: ["==", ["get", "StationName"], ibxText.terminusStation],
+                            layout: {
+                                "text-field": ibxText.terminusLabel,
+                                "text-font": LABELS.font,
+                                "text-size": ROUTES.ibxLabelSize,
+                                "text-line-height": 1.15,
+                                "text-max-width": 20,
+                                // Left of the station; shifts up or down
+                                // when a place's dot is in the way
+                                "text-variable-anchor-offset": [
+                                    "right", [-0.9, 0],
+                                    "top-right", [-0.5, 1.5],
+                                    "top-right", [-0.5, 2],
+                                    "bottom-right", [-0.5, -2]
+                                ],
+                                "text-justify": "auto"
+                            },
+                            paint: ibxLabelPaint
                         }, below);
                     }
 

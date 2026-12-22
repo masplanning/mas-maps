@@ -56,6 +56,9 @@ window.CAM_CONTENT = {
     // TODO: confirm or edit the description.
     ibx: {
         name: "Interborough Express (IBX)",
+        routeLabel: "Future Interborough Express (IBX) Route",   // along the line
+        terminusStation: "Roosevelt Avenue",                     // name in the station data
+        terminusLabel: "Roosevelt Ave\nIBX Terminus",            // \n starts a new line
         description: "Proposed light rail line connecting Brooklyn and Queens, ending at Roosevelt Avenue in Elmhurst / Jackson Heights."
     },
 
