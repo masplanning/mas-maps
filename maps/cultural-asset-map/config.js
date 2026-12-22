@@ -51,7 +51,7 @@
 
     const SYMBOL = {
         size: 16,
-        halo: 1.5,           // white edge around each dot
+        halo: 1,             // white edge around each dot (0 = none)
 
         // Smaller when zoomed out, so busy blocks overlap less
         overviewScale: 0.78, // size at overviewZoom and below
@@ -228,7 +228,7 @@
     // SYMBOL DRAWING
     // ----------------------------------------------------
 
-    // Draws one dot on a canvas: solid color, white edge.
+    // Draws one dot on a canvas: solid color, optional white edge.
     function drawSymbol(color, ratio, scale) {
 
         ratio = ratio || 2;
@@ -248,9 +248,11 @@
 
         ctx.beginPath();
         ctx.arc(box / 2, box / 2, size / 2, 0, Math.PI * 2);
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = halo * 2;
-        ctx.stroke();
+        if (halo > 0) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = halo * 2;
+            ctx.stroke();
+        }
         ctx.fillStyle = color;
         ctx.fill();
 
