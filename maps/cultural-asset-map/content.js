@@ -26,13 +26,13 @@ window.CAM_CONTENT = {
     title: "Elmhurst & Jackson Heights Cultural Asset Map",
 
     summary: [
-        "Jackson Heights and Elmhurst are among the most culturally diverse neighborhoods in New York, and they sit at the northern end of the proposed Interborough Express (IBX) light rail line. Major transit investments like the IBX shape how neighborhoods grow and change. Yet the places residents value most, like the diner where neighbors catch up or the plaza that hosts the summer festival, rarely appear in the data planners use. MAS invited neighbors to put those places on the map.",
-        "In October 2026, residents, organizers, community board members and cultural stewards gathered with MAS to learn cultural asset mapping, a method that starts with what a neighborhood already has rather than what it lacks. Then, five small groups each designed walks to the places that matter most to them and guided fellow participants along the route: restaurants and corner businesses, houses of worship, libraries, plazas and play streets. Each of these sites holds the stories, traditions and relationships that give these neighborhoods their identity.",
-        "The walks were part of MAS’s Livable Neighborhoods Program, which gives residents the tools and training to take part in shaping their neighborhoods’ future. This year’s program focused on cultural asset mapping and its role in planning, so that residents’ knowledge of their own neighborhoods shapes decisions about land use, housing and capital investment."
+        "The Municipal Art Society of New York (MAS) is thrilled to present the culmination of our cultural asset mapping workshop in Jackson Heights and Elmhurst, Queens, the location of the northern terminus of the proposed Interborough Express (IBX). In partnership with Council Member Shekar Krishnan’s office, we gathered thirty participants at P.S. 69 for a one-day program. Community members took part in introductory presentations from the IBX team, followed by discussions and field exercises facilitated by Dr. Gabrielle Bendiner-Viani of Buscada, convening later in the day to discuss and document findings.",
+        "The following pages are feedback from community members who have shared their most critical places and meaningful stories from their neighborhoods. Workshop participants live, work, or have a strong connection to Jackson Heights and Elmhurst, including local organizers, community board members, cultural stewards, and people invested in the future of these neighborhoods. As MAS develops recommendations to integrate cultural asset mapping into land use decisions, the workshop provided an opportunity to introduce residents to the methodology and explore its application in a real-world planning context.",
+        "This workshop was done as part of MAS’s Livable Neighborhoods Program (LNP). Since 2007, LNP works annually with a cohort of community advocates—such as organizers, community board members, and other local leaders—to support developing the knowledge and tools needed to participate effectively in public review processes. Funding was provided through our Enduring Culture Initiative (ECI) by the Mellon Foundation, the New York Community Trust, and the J.M. Kaplan Fund."
     ],
 
     // Small line shown under the summary ("" to hide)
-    sponsor: "Co-sponsored by the Office of Council Member Shekar Krishnan.",
+    sponsor: "",
 
     // Headings in the panel
     headings: {
