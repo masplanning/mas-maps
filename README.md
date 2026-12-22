@@ -3,7 +3,7 @@ Repository for public MAS maps
 
 ## Maps
 
-### Elmhurst & Jackson Heights Cultural Asset Map
+### Putting Culture on the Map in Elmhurst and Jackson Heights
 - **Folder:** `maps/cultural-asset-map/`
 - **Live URL:** https://masplanning.github.io/mas-maps/maps/cultural-asset-map/
 - **Data:** `maps/cultural-asset-map/data/`

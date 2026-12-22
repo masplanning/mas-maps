@@ -588,12 +588,28 @@ body.cam #map {
     text-decoration: underline;
 }
 
-.cam-card-photo {
+/* Photos: cards and intro */
+.cam-photo {
+    margin: 0 0 14px;
+}
+
+.cam-photo img {
     display: block;
     width: 100%;
-    max-height: 220px;
+    aspect-ratio: 3 / 2;
     object-fit: cover;
-    margin-bottom: 14px;
+    background: var(--cam-soft);
+}
+
+.cam-photo.is-tall img {
+    aspect-ratio: 2 / 3;
+}
+
+.cam-photo figcaption {
+    margin-top: 5px;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #949494;
 }
 
 .cam-card-tags {

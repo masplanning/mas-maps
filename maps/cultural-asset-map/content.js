@@ -23,13 +23,64 @@ window.CAM_CONTENT = {
 
     eyebrow: "Livable Neighborhoods Program 2026",
 
-    title: "Elmhurst & Jackson Heights Cultural Asset Map",
+    title: "Putting Culture on the Map in Elmhurst and Jackson Heights",
 
     summary: [
         "The Municipal Art Society of New York (MAS) is thrilled to present the culmination of our cultural asset mapping workshop in Jackson Heights and Elmhurst, Queens, the location of the northern terminus of the proposed Interborough Express (IBX). In partnership with Council Member Shekar Krishnan’s office, we gathered thirty participants at P.S. 69 for a one-day program. Community members took part in introductory presentations from the IBX team, followed by discussions and field exercises facilitated by Dr. Gabrielle Bendiner-Viani of Buscada, convening later in the day to discuss and document findings.",
         "The following pages are feedback from community members who have shared their most critical places and meaningful stories from their neighborhoods. Workshop participants live, work, or have a strong connection to Jackson Heights and Elmhurst, including local organizers, community board members, cultural stewards, and people invested in the future of these neighborhoods. As MAS develops recommendations to integrate cultural asset mapping into land use decisions, the workshop provided an opportunity to introduce residents to the methodology and explore its application in a real-world planning context.",
         "This workshop was done as part of MAS’s Livable Neighborhoods Program (LNP). Since 2007, LNP works annually with a cohort of community advocates—such as organizers, community board members, and other local leaders—to support developing the knowledge and tools needed to participate effectively in public review processes. Funding was provided through our Enduring Culture Initiative (ECI) by the Mellon Foundation, the New York Community Trust, and the J.M. Kaplan Fund."
     ],
+
+    // ---- PHOTOS ------------------------------------------------
+    // Files live in this map's /photos folder (about 1200px wide).
+    //   file:   the file name
+    //   alt:    a short description, read aloud by screen readers
+    //   credit: shown under the photo
+    //   focus:  optional, "top" or "bottom": which part to keep
+    //           when the photo is trimmed to fit
+    //   tall:   optional, true for upright photos
+
+    // Shown above the summary
+    leadPhoto: {
+        file: "workshop-table.jpg",
+        alt: "Workshop participants gathered around a table map of the neighborhood",
+        credit: "MAS/Cameron Blaylock"
+    },
+
+    // Shown inside "Read more". "after" is the summary paragraph
+    // each photo follows (2 = the second paragraph).
+    summaryPhotos: [
+        {
+            after: 2,
+            file: "workshop-walk.jpg",
+            alt: "Workshop participants walking and talking on a neighborhood sidewalk",
+            credit: "MAS/Cameron Blaylock"
+        },
+        {
+            after: 3,
+            file: "workshop-map.jpg",
+            alt: "A participant writing notes about neighborhood places on top of the printed workshop map",
+            credit: "MAS/Cameron Blaylock"
+        }
+    ],
+
+    // Shown on a place's card. The number is the place's OBJECTID in
+    // data/cultural-assets.geojson. The first photo goes at the top of
+    // the card, any others after the description.
+    placePhotos: {
+        5: [{ file: "espresso-77.jpg", alt: "People at the outdoor tables of Espresso 77", credit: "MAS Staff" }],
+        26: [{ file: "wat-buddha-thai.jpg", alt: "Visitors in the covered courtyard of Wat Buddha Thai Thavorn Vanaram", credit: "MAS/Cameron Blaylock" }],
+        34: [{ file: "diversity-plaza.jpg", alt: "People gathered in Diversity Plaza beside shops and market racks", credit: "MAS/Cameron Blaylock" }],
+        38: [{ file: "moore-homestead-playground.jpg", alt: "Climbing structures and entrance sign at Moore Homestead Playground", credit: "MAS Staff" }],
+        45: [{ file: "elmhurst-hospital.jpg", alt: "People crossing the street outside Elmhurst Hospital", credit: "MAS/Cameron Blaylock" }],
+        50: [{ file: "ps-69q.jpg", alt: "Arched stone entrance of P.S. 69", credit: "MAS/Cameron Blaylock" }],
+        52: [{ file: "jackson-heights-post-office.jpg", alt: "Workshop participants outside the brick Jackson Heights Post Office", credit: "MAS Staff", focus: "top" }],
+        63: [{ file: "libreria-barco-de-papel.jpg", alt: "People outside the Librería Barco de Papel storefront", credit: "MAS/Cameron Blaylock" }],
+        85: [
+            { file: "terraza-7-interior.jpg", alt: "Stage and seating inside Terraza 7", credit: "MAS Staff" },
+            { file: "terraza-7-exterior.jpg", alt: "Bright blue exterior of Terraza 7 with its flag", credit: "MAS Staff", tall: true }
+        ]
+    },
 
     // Small line shown under the summary ("" to hide)
     sponsor: "",

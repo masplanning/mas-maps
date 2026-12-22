@@ -25,8 +25,7 @@
     const CARD_FIELDS = {
         address: ["Address", "address", "ADDRESS"],
         description: ["Description", "description", "DESCRIPTION"],
-        quote: ["Quote", "quote", "QUOTE"],
-        photo: ["PhotoURL", "Photo URL", "Photo_URL", "Photo", "photo_url", "PHOTO_URL"]
+        quote: ["Quote", "quote", "QUOTE"]
     };
 
     const state = {
@@ -69,6 +68,22 @@
             }
         });
         return node;
+    }
+
+    // A photo with its credit line (details are in content.js)
+    function photoFigure(photo, eager) {
+        if (!photo || !photo.file) {
+            return null;
+        }
+        return el("figure", { class: photo.tall ? "cam-photo is-tall" : "cam-photo" }, [
+            el("img", {
+                src: `./photos/${encodeURIComponent(photo.file)}`,
+                alt: photo.alt || "",
+                loading: eager ? null : "lazy",
+                style: photo.focus ? `object-position: ${photo.focus}` : null
+            }),
+            photo.credit ? el("figcaption", { text: `Photo: ${photo.credit}` }) : null
+        ]);
     }
 
     function categoryInfo(value) {
@@ -202,7 +217,12 @@
         const labels = CONTENT.headings || {};
         const [intro, ...rest] = CONTENT.summary || [];
         const more = el("div", { id: "cam-more-text", hidden: true },
-            rest.map((text) => el("p", { text })));
+            rest.flatMap((text, i) => [
+                el("p", { text }),
+                ...(CONTENT.summaryPhotos || [])
+                    .filter((photo) => photo.after === i + 2)
+                    .map((photo) => photoFigure(photo))
+            ]));
         const moreButton = el("button", {
             class: "cam-more",
             type: "button",
@@ -218,6 +238,7 @@
             }
         });
         const summary = el("div", { class: "cam-summary" }, [
+            photoFigure(CONTENT.leadPhoto, true),
             intro ? el("p", { text: intro }) : null,
             rest.length ? more : null,
             rest.length ? moreButton : null,
@@ -506,13 +527,12 @@
         api.select(id);
         markSelected(id);
 
-        const photo = field(p, CARD_FIELDS.photo);
+        const [mainPhoto, ...otherPhotos] = (CONTENT.placePhotos || {})[id] || [];
         const address = field(p, CARD_FIELDS.address);
         const description = field(p, CARD_FIELDS.description);
         // Several quotes can share one field, separated by " | "
         const quotes = field(p, CARD_FIELDS.quote)
             .split("|").map((q) => q.trim()).filter(Boolean);
-        const safePhoto = /^https?:\/\//i.test(photo) ? photo : "";
 
         const heading = el("h2", { class: "cam-card-title", tabindex: "-1", text: asset.name });
 
@@ -521,13 +541,14 @@
                 el("span", { "aria-hidden": "true", text: "← " }), "Back to all assets"
             ]),
             el("article", { class: "cam-card", "aria-labelledby": "cam-card-title" }, [
-                safePhoto ? el("img", { class: "cam-card-photo", src: safePhoto, alt: "", loading: "lazy" }) : null,
+                photoFigure(mainPhoto, true),
                 el("div", { class: "cam-card-tags" }, [
                     el("span", { class: "cam-tag", style: `--tag-color: ${c.color}`, text: asset.category })
                 ]),
                 Object.assign(heading, { id: "cam-card-title" }),
                 address ? el("p", { class: "cam-card-address", text: address }) : null,
                 description ? el("p", { class: "cam-card-desc", text: description }) : null,
+                ...otherPhotos.map((photo) => photoFigure(photo)),
                 quotes.length ? el("div", { class: "cam-card-quotes" }, [
                     el("h3", { class: "cam-card-label", text: (CONTENT.headings || {}).quotes || "Community voices" }),
                     ...quotes.map((q) => el("blockquote", { class: "cam-card-quote", text: q }))
