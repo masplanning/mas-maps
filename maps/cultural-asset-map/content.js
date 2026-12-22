@@ -40,7 +40,9 @@ window.CAM_CONTENT = {
         categories: "Asset types",
         list: "All assets",
         searchPlaceholder: "Search assets",
-        quotes: "Community voices"
+        quotes: "Community voices",
+        readMore: "Read more",
+        readLess: "Read less"
     },
 
     // Map layer names (the on/off switches in the panel)

@@ -12,7 +12,8 @@
 //
 // Part 2 (MAP-SPECIFIC EXTRAS, bottom of this file) adds features
 // the shared map.js does not have, for THIS map only:
-//   - a filled color + shape for each category
+//   - a colored dot for each category
+//   - place names on the map when zoomed in
 //   - walk filter: shows the route, highlights its main stops
 //     (listed in content.js) and fades everything else
 //   - category filtering
@@ -32,15 +33,15 @@
     const DATA_FILE = "./data/cultural-assets.geojson";
 
     // One entry per Category value (must match the data exactly).
-    // "key" is a short internal name used for symbol images.
+    // "key" is a short internal name used for dot images.
     // Blue, orange, green and yellow are the MAS colors.
     const CATEGORIES = [
-        { value: "Culture & Community",                 key: "culture",      color: "#589BD4", shape: "cross" },
-        { value: "Faith Centers",                       key: "faith",        color: "#F15F22", shape: "triangle" },
-        { value: "Housing",                             key: "housing",      color: "#F6698C", shape: "pentagon" },
-        { value: "Parks and Open Space",                key: "parks",        color: "#73BB44", shape: "circle" },
-        { value: "Public Institutions & Infrastructure", key: "institutions", color: "#FFCA09", shape: "diamond" },
-        { value: "Small Businesses",                    key: "business",     color: "#9A80B3", shape: "square" }
+        { value: "Culture & Community",                 key: "culture",      color: "#589BD4" },
+        { value: "Faith Centers",                       key: "faith",        color: "#F15F22" },
+        { value: "Housing",                             key: "housing",      color: "#F6698C" },
+        { value: "Parks and Open Space",                key: "parks",        color: "#73BB44" },
+        { value: "Public Institutions & Infrastructure", key: "institutions", color: "#FFCA09" },
+        { value: "Small Businesses",                    key: "business",     color: "#9A80B3" }
     ];
 
     // Places left out when the map zooms to show everything, because
@@ -49,11 +50,11 @@
     const OVERVIEW_SKIP_IDS = [13];
 
     const SYMBOL = {
-        size: 20,
-        halo: 2,             // white edge around each shape
+        size: 16,
+        halo: 1.5,           // white edge around each dot
 
         // Smaller when zoomed out, so busy blocks overlap less
-        overviewScale: 0.72, // size at overviewZoom and below
+        overviewScale: 0.78, // size at overviewZoom and below
         overviewZoom: 13.5,
         fullZoom: 15.5,      // full size from this zoom in
 
@@ -67,6 +68,15 @@
 
         // Ring drawn around the selected point
         selectedRingColor: "#2E2B29"
+    };
+
+    // Place names on the map
+    const LABELS = {
+        minZoom: 15.5,       // names appear from this zoom in
+                             // (a selected walk names its stops at any zoom)
+        size: 12,
+        color: "#000000",
+        font: ["Noto Sans Bold"]
     };
 
     // Optional areas. Set a file path to turn a layer on, e.g.
@@ -144,6 +154,8 @@
     const LAYER_ID = "cultural_assets";
     const HIT_LAYER_ID = "cultural_assets_hit";
     const FOCUS_LAYER_ID = "cultural_assets_focus";
+    const STOP_SPACE_LAYER_ID = "cultural_assets_stop_space";
+    const LABEL_LAYER_ID = "cultural_assets_label";
     const RING_LAYER_ID = "cultural_assets_selected";
     const SOURCE_ID = `${LAYER_ID}_source`;   // name map.js gives the data source
     const ID_FIELD = "OBJECTID";              // unique id per point
@@ -216,69 +228,8 @@
     // SYMBOL DRAWING
     // ----------------------------------------------------
 
-    // Traces a shape whose outer size is "size", centered on (c, c).
-    function traceShape(ctx, shape, c, size) {
-
-        ctx.beginPath();
-
-        if (shape === "cross") {
-            // Plus sign as one outline; arm thickness is a fixed
-            // share of the size so every size has the same look.
-            const h = size / 2;
-            const t = size * 0.17;
-            ctx.moveTo(c - t, c - h);
-            ctx.lineTo(c + t, c - h);
-            ctx.lineTo(c + t, c - t);
-            ctx.lineTo(c + h, c - t);
-            ctx.lineTo(c + h, c + t);
-            ctx.lineTo(c + t, c + t);
-            ctx.lineTo(c + t, c + h);
-            ctx.lineTo(c - t, c + h);
-            ctx.lineTo(c - t, c + t);
-            ctx.lineTo(c - h, c + t);
-            ctx.lineTo(c - h, c - t);
-            ctx.lineTo(c - t, c - t);
-            ctx.closePath();
-        }
-        else if (shape === "triangle") {
-            // Equilateral, point up, nudged down to look centered
-            const height = size * Math.sqrt(3) / 2;
-            const top = c - height / 2 - size * 0.04;
-            ctx.moveTo(c, top);
-            ctx.lineTo(c + size / 2, top + height);
-            ctx.lineTo(c - size / 2, top + height);
-            ctx.closePath();
-        }
-        else if (shape === "square") {
-            // Slightly smaller than "size" so it balances the circle
-            const half = size * 0.44;
-            ctx.rect(c - half, c - half, half * 2, half * 2);
-        }
-        else if (shape === "diamond") {
-            const h = size * 0.56;
-            ctx.moveTo(c, c - h);
-            ctx.lineTo(c + h, c);
-            ctx.lineTo(c, c + h);
-            ctx.lineTo(c - h, c);
-            ctx.closePath();
-        }
-        else if (shape === "pentagon") {
-            // Slightly house-like: pitched top, flat base
-            const h = size * 0.5;
-            ctx.moveTo(c, c - h * 1.08);
-            ctx.lineTo(c + h, c - h * 0.15);
-            ctx.lineTo(c + h * 0.8, c + h * 0.92);
-            ctx.lineTo(c - h * 0.8, c + h * 0.92);
-            ctx.lineTo(c - h, c - h * 0.15);
-            ctx.closePath();
-        }
-        else {
-            ctx.arc(c, c, size / 2, 0, Math.PI * 2);
-        }
-    }
-
-    // Draws one symbol on a canvas: a solid shape, white edge.
-    function drawSymbol(shape, color, ratio, scale) {
+    // Draws one dot on a canvas: solid color, white edge.
+    function drawSymbol(color, ratio, scale) {
 
         ratio = ratio || 2;
         scale = scale || 1;
@@ -286,7 +237,7 @@
         const size = SYMBOL.size * scale;
         const halo = SYMBOL.halo * scale;
 
-        const pad = halo * 2 + 2;          // room for sharp halo corners
+        const pad = halo + 1;
         const box = size + pad * 2;
 
         const canvas = document.createElement("canvas");
@@ -294,10 +245,9 @@
 
         const ctx = canvas.getContext("2d");
         ctx.scale(ratio, ratio);
-        ctx.lineJoin = "miter";
-        ctx.miterLimit = 10;
 
-        traceShape(ctx, shape, box / 2, size);
+        ctx.beginPath();
+        ctx.arc(box / 2, box / 2, size / 2, 0, Math.PI * 2);
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = halo * 2;
         ctx.stroke();
@@ -616,11 +566,11 @@
             if (symbol) {
                 const category =
                     CATEGORIES.find((c) => c.key === symbol[1]) ||
-                    { color: "#999999", shape: "circle" };
+                    { color: "#999999" };
                 addCanvasImage(
                     map,
                     e.id,
-                    drawSymbol(category.shape, category.color, ratio),
+                    drawSymbol(category.color, ratio),
                     ratio
                 );
             }
@@ -641,7 +591,8 @@
 
             // Main symbols: hidden while "lifted" onto the focus
             // layer; faded when not on the selected walk.
-            map.setLayoutProperty(LAYER_ID, "icon-ignore-placement", true);
+            // Dots always show; names move or drop out to avoid them
+            map.setLayoutProperty(LAYER_ID, "icon-ignore-placement", false);
             map.setLayoutProperty(LAYER_ID, "icon-size", [
                 "interpolate", ["linear"], ["zoom"],
                 SYMBOL.overviewZoom, SYMBOL.overviewScale,
@@ -657,12 +608,49 @@
                 source: SOURCE_ID,
                 filter: ["==", ["to-number", ["id"], -1], -1],
                 paint: {
-                    "circle-radius": 19,
+                    "circle-radius": 15,
                     "circle-color": "rgba(255, 255, 255, 0.85)",
                     "circle-stroke-color": SYMBOL.selectedRingColor,
                     "circle-stroke-width": 2
                 }
             }, LAYER_ID);
+
+            // Place names (placed after the dots, so they avoid them)
+            map.addLayer({
+                id: LABEL_LAYER_ID,
+                type: "symbol",
+                source: SOURCE_ID,
+                minzoom: LABELS.minZoom,
+                layout: {
+                    "text-field": ["get", "Name"],
+                    "text-font": LABELS.font,
+                    "text-size": LABELS.size,
+                    "text-max-width": 10,
+                    "text-line-height": 1.1,
+                    "text-variable-anchor": ["left", "right", "top", "bottom"],
+                    "text-radial-offset": 1.1,
+                    "text-justify": "auto"
+                },
+                paint: {
+                    "text-color": LABELS.color,
+                    "text-halo-color": "#ffffff",
+                    "text-halo-width": 1.5
+                }
+            }, LAYER_ID);
+
+            // Invisible copies of a selected walk's dots: they reserve
+            // space so one stop's name never covers another stop
+            map.addLayer({
+                id: STOP_SPACE_LAYER_ID,
+                type: "symbol",
+                source: SOURCE_ID,
+                filter: ["==", ["to-number", ["id"], -1], -1],
+                layout: {
+                    "icon-image": iconExpression,
+                    "icon-allow-overlap": true
+                },
+                paint: { "icon-opacity": 0 }
+            });
 
             // Hovered / selected symbols, drawn larger on top
             map.addLayer({
@@ -751,6 +739,21 @@
 
             state.walk = walk || null;
             updateWalkRoutes();
+
+            // Names: a selected walk shows only its stops' names,
+            // at any zoom
+            if (map.getLayer(LABEL_LAYER_ID)) {
+                const stopIds = state.assets
+                    .filter((a) => walk && a.walks.includes(walk))
+                    .map((a) => a.id);
+                // Faded dots must not push out the stops' names
+                map.setLayoutProperty(LAYER_ID, "icon-ignore-placement", Boolean(walk));
+                map.setLayerZoomRange(LABEL_LAYER_ID, walk ? 0 : LABELS.minZoom, 24);
+                const onStops = ["all", filter,
+                    ["in", ["to-number", ["id"], -1], ["literal", stopIds]]];
+                map.setFilter(LABEL_LAYER_ID, walk ? onStops : filter);
+                map.setFilter(STOP_SPACE_LAYER_ID, onStops);
+            }
 
             const matches = [];
 

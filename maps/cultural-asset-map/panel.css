@@ -3,17 +3,16 @@
    Loaded after shared/css/style.css. Shared styles unchanged.
    ============================================================ */
 
-@import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700;800&display=swap");
 
 :root {
     --cam-font: "Libre Franklin", Arial, sans-serif;
-    --cam-ink: #1F1D1B;
-    --cam-muted: #5E5A56;           /* 6.6:1 on white */
-    --cam-line: #E3E0DC;
-    --cam-soft: #F4F3F1;
-    --cam-navy: #23418A;
-    --cam-black: #000000;           /* MAS black: stats + walk chips */
-    --cam-orange: #F15F22;
+    --cam-ink: #000000;
+    --cam-muted: #555555;           /* 7.5:1 on white */
+    --cam-line: #D9D9D9;
+    --cam-soft: #F2F2F2;
+    --cam-black: #000000;           /* panel uses MAS black, */
+    --cam-yellow: #FFCA09;          /* yellow and white only */
     --cam-panel-width: 380px;
     --cam-sheet-visible: 0px;
 }
@@ -37,13 +36,24 @@ body.cam {
 }
 
 body.cam :focus-visible {
-    outline: 3px solid var(--cam-navy);
+    outline: 3px solid var(--cam-black);
     outline-offset: 2px;
 }
 
 body.cam .maplibregl-ctrl,
 body.cam .maplibregl-ctrl-attrib {
     font-family: var(--cam-font);
+}
+
+/* Zoom buttons: square and flat, like the panel */
+body.cam .maplibregl-ctrl-group {
+    border: 1px solid var(--cam-black);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+body.cam .maplibregl-ctrl-group button {
+    border-radius: 0;
 }
 
 
@@ -73,8 +83,7 @@ body.cam #map {
     flex-direction: column;
 
     background: #ffffff;
-    border-right: 1px solid var(--cam-line);
-    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.05);
+    border-right: 1px solid var(--cam-black);
 }
 
 .cam-scroll {
@@ -114,7 +123,7 @@ body.cam #map {
     align-items: center;
     justify-content: center;
     padding: 5px 7px 4px;
-    background: var(--cam-navy);
+    background: var(--cam-black);
     color: #ffffff;
     font-weight: 700;
     font-size: 15px;
@@ -141,51 +150,24 @@ body.cam #map {
 }
 
 .cam-eyebrow {
-    margin: 0 0 6px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--cam-navy);
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cam-black);
 }
 
 .cam-title {
     margin: 0;
-    font-size: 26px;
-    line-height: 1.15;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-size: 34px;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.03em;
 }
 
 .cam-stats {
-    display: grid;
-    grid-template-columns: repeat(2, max-content);
-    column-gap: 48px;
-    margin: 18px 0 0;
-    padding: 12px 0;
-    border-top: 1px solid var(--cam-line);
-    border-bottom: 1px solid var(--cam-line);
-}
-
-.cam-stat {
-    display: flex;
-    flex-direction: column-reverse;
-}
-
-.cam-stat dd {
-    margin: 0;
-    font-size: 26px;
+    margin: 14px 0 0;
+    font-size: 14px;
     font-weight: 700;
-    line-height: 1.1;
-    color: var(--cam-black);
-}
-
-.cam-stat dt {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--cam-muted);
 }
 
 .cam-summary {
@@ -196,6 +178,23 @@ body.cam #map {
 
 .cam-summary p {
     margin: 0 0 10px;
+}
+
+.cam-more {
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid var(--cam-yellow);
+    background: none;
+    color: var(--cam-black);
+    font-family: var(--cam-font);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cam-more:hover {
+    border-bottom-color: var(--cam-black);
 }
 
 .cam-summary .cam-sponsor {
@@ -211,20 +210,21 @@ body.cam #map {
    ============================================================ */
 
 .cam-section {
-    margin-top: 24px;
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 2px solid var(--cam-black);
 }
 
 .cam-section h2 {
-    margin: 0 0 10px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--cam-ink);
+    margin: 0 0 12px;
+    font-size: 20px;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.02em;
 }
 
 .cam-hint {
-    margin: -4px 0 8px;
+    margin: -6px 0 8px;
     font-size: 12px;
     color: var(--cam-muted);
 }
@@ -238,7 +238,7 @@ body.cam #map {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
 .cam-chip {
@@ -246,14 +246,14 @@ body.cam #map {
     height: 36px;
     padding: 0 12px;
 
-    border: 1.5px solid #C9C5C0;
-    border-radius: 999px;
+    border: 1px solid var(--cam-black);
+    border-radius: 0;
     background: #ffffff;
     color: var(--cam-ink);
 
     font-family: var(--cam-font);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 700;
 
     cursor: pointer;
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
@@ -264,20 +264,17 @@ body.cam #map {
 }
 
 .cam-chip:hover {
-    border-color: var(--cam-black);
+    background: var(--cam-soft);
 }
 
 .cam-chip[aria-pressed="true"] {
-    background: var(--cam-black);
-    border-color: var(--cam-black);
-    color: #ffffff;
+    background: var(--cam-yellow);
+    border-color: var(--cam-yellow);
+    color: var(--cam-black);
 }
 
 .cam-walk-info {
-    margin-top: 12px;
-    padding: 10px 12px;
-    background: var(--cam-soft);
-    border-left: 3px solid var(--cam-black);
+    margin-top: 14px;
 }
 
 .cam-walk-info p {
@@ -298,7 +295,6 @@ body.cam #map {
     justify-content: center;
     width: 24px;
     height: 24px;
-    border-radius: 50%;
     background: var(--cam-black);
     color: #ffffff;
     font-size: 13px;
@@ -317,8 +313,8 @@ body.cam #map {
    ============================================================ */
 
 .cam-cats {
-    display: grid;
-    gap: 4px;
+    display: block;
+    border-top: 1px solid var(--cam-line);
 }
 
 .cam-cat {
@@ -326,11 +322,11 @@ body.cam #map {
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 40px;
-    padding: 6px 10px;
+    min-height: 38px;
+    padding: 5px 0;
 
-    border: 1px solid var(--cam-line);
-    border-radius: 6px;
+    border: 0;
+    border-bottom: 1px solid var(--cam-line);
     background: #ffffff;
     color: var(--cam-ink);
 
@@ -354,27 +350,34 @@ body.cam #map {
     color: var(--cam-muted);
 }
 
-.cam-cat-check {
-    width: 16px;
-    height: 16px;
-    border: 1.5px solid #8C8782;
-    border-radius: 3px;
+.cam-cat-check,
+.cam-toggle input {
+    appearance: none;
+    box-sizing: border-box;
     flex: 0 0 auto;
     position: relative;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border: 1.5px solid var(--cam-black);
+    border-radius: 0;
+    background: #ffffff;
+    cursor: pointer;
 }
 
-.cam-cat[aria-pressed="true"] .cam-cat-check {
-    background: var(--cam-navy);
-    border-color: var(--cam-navy);
+.cam-cat[aria-pressed="true"] .cam-cat-check,
+.cam-toggle input:checked {
+    background: var(--cam-black);
 }
 
-.cam-cat[aria-pressed="true"] .cam-cat-check::after {
+.cam-cat[aria-pressed="true"] .cam-cat-check::after,
+.cam-toggle input:checked::after {
     content: "";
     position: absolute;
-    left: 4.5px;
-    top: 1px;
-    width: 4px;
-    height: 8px;
+    left: 4px;
+    top: 0.5px;
+    width: 3px;
+    height: 7px;
     border: solid #ffffff;
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
@@ -385,60 +388,61 @@ body.cam #map {
     opacity: 0.4;
 }
 
-.cam-symbol {
-    flex: 0 0 auto;
+/* Every color sample sits in the same narrow column, so the dots
+   and lines align from the legend down through the list */
+.cam-key-col {
+    flex: 0 0 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .cam-areas {
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid var(--cam-line);
+    margin-top: 20px;
 }
 
 .cam-toggle {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    min-height: 38px;
+    padding: 5px 0;
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--cam-line);
     font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
 }
 
-.cam-toggle input {
-    width: 16px;
-    height: 16px;
-    margin: 0;
+.cam-toggle-label {
+    flex: 1 1 auto;
 }
 
 .cam-swatch {
     display: inline-block;
 }
 
-.cam-areas .cam-toggle {
-    margin: 6px 0;
-}
-
 .cam-layers-h {
-    margin: 0 0 6px;
-    font-size: 14px;
-    font-weight: 700;
+    margin: 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--cam-line);
+    font-size: 15px;
+    font-weight: 800;
 }
 
 .cam-layers-hint {
-    margin: 6px 0 0;
+    margin: 8px 0 0;
 }
 
 .cam-swatch-walk {
     width: 24px;
     height: 4px;
-    border-radius: 2px;
     background: #000000;
-    box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 2.5px #D5D2CE;
 }
 
 .cam-swatch-ibx {
     width: 24px;
-    height: 5px;
-    border-radius: 3px;
+    height: 4px;
     background: #555555;
 }
 
@@ -452,7 +456,6 @@ body.cam #map {
 .cam-swatch-corridor {
     width: 22px;
     height: 8px;
-    border-radius: 4px;
     background: rgba(97, 93, 89, 0.3);
 }
 
@@ -467,8 +470,8 @@ body.cam #map {
     height: 40px;
     padding: 0 12px;
 
-    border: 1.5px solid #C9C5C0;
-    border-radius: 6px;
+    border: 1px solid var(--cam-black);
+    border-radius: 0;
     background: #ffffff;
 
     font-family: var(--cam-font);
@@ -499,9 +502,9 @@ body.cam #map {
 .cam-group h3 {
     margin: 0 0 4px;
     padding-bottom: 4px;
-    border-bottom: 1px solid var(--cam-line);
-    font-size: 14px;
-    font-weight: 700;
+    border-bottom: 1px solid var(--cam-black);
+    font-size: 15px;
+    font-weight: 800;
 }
 
 .cam-group-count {
@@ -520,12 +523,12 @@ body.cam #map {
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 40px;
-    padding: 6px 8px;
+    min-height: 38px;
+    padding: 5px 0;
 
     border: 0;
-    border-left: 3px solid transparent;
-    border-radius: 0 6px 6px 0;
+    border-bottom: 1px solid var(--cam-line);
+    border-radius: 0;
     background: transparent;
     color: var(--cam-ink);
 
@@ -535,20 +538,13 @@ body.cam #map {
     cursor: pointer;
 }
 
-.cam-item .cam-symbol {
-    width: 22px !important;
-    height: auto !important;
-    object-fit: contain;
-}
-
 .cam-item:hover,
 .cam-item.is-hover {
     background: var(--cam-soft);
 }
 
 .cam-item.is-selected {
-    background: #E8ECF5;
-    border-left-color: var(--cam-navy);
+    background: var(--cam-yellow);
 }
 
 .cam-item-name {
@@ -573,13 +569,14 @@ body.cam #map {
 .cam-back {
     display: inline-flex;
     align-items: center;
+    gap: 6px;
     min-height: 36px;
     padding: 0 2px;
     margin: -6px 0 12px;
 
     border: 0;
     background: none;
-    color: var(--cam-navy);
+    color: var(--cam-black);
 
     font-family: var(--cam-font);
     font-size: 14px;
@@ -596,7 +593,6 @@ body.cam #map {
     width: 100%;
     max-height: 220px;
     object-fit: cover;
-    border-radius: 6px;
     margin-bottom: 14px;
 }
 
@@ -609,29 +605,26 @@ body.cam #map {
 }
 
 .cam-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 10px 3px 6px;
-    border: 1.5px solid var(--tag-color, #999999);
-    border-radius: 999px;
+    padding: 5px 9px;
+    background: var(--tag-color, #D9D9D9);
+    color: var(--cam-black);
     font-size: 13px;
-    font-weight: 600;
+    line-height: 1.2;
+    font-weight: 700;
 }
 
 .cam-type {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     color: var(--cam-muted);
 }
 
 .cam-card-title {
     margin: 0 0 10px;
-    font-size: 24px;
-    line-height: 1.2;
-    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -0.025em;
 }
 
 .cam-card-title:focus {
@@ -639,7 +632,7 @@ body.cam #map {
 }
 
 .cam-card-title:focus-visible {
-    outline: 3px solid var(--cam-navy);
+    outline: 3px solid var(--cam-black);
 }
 
 .cam-card-address {
@@ -655,25 +648,29 @@ body.cam #map {
 }
 
 .cam-card-quote {
-    margin: 0 0 14px;
-    padding: 4px 0 4px 14px;
-    border-left: 3px solid var(--cam-orange);
-    font-size: 16px;
-    font-style: italic;
-    line-height: 1.5;
+    margin: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--cam-line);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+}
+
+.cam-card-quote:last-child {
+    border-bottom: 0;
 }
 
 .cam-card-quotes {
-    margin-top: 16px;
-    padding-top: 14px;
-    border-top: 1px solid var(--cam-line);
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 2px solid var(--cam-black);
 }
 
 .cam-card-label {
-    margin: 0 0 10px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--cam-muted);
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
 }
 
 
@@ -713,17 +710,11 @@ body.cam #map {
     .cam-chips-bar .cam-chip {
         height: 40px;
         min-width: 44px;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-        border-color: #ffffff;
     }
 
     .cam-chips-bar .cam-chip-prefix {
         display: inline;
         font-weight: 500;
-    }
-
-    .cam-chips-bar .cam-chip[aria-pressed="true"] {
-        border-color: var(--cam-black);
     }
 
     /* Map controls clear of the chips and the sheet */
@@ -744,8 +735,7 @@ body.cam #map {
         width: auto;
 
         border-right: 0;
-        border-radius: 16px 16px 0 0;
-        box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.16);
+        border-top: 2px solid var(--cam-black);
 
         transform: translateY(calc(100% - var(--sheet-visible, 160px)));
         transition: transform 0.28s ease;
@@ -773,9 +763,8 @@ body.cam #map {
 
     .cam-handle-bar {
         width: 40px;
-        height: 5px;
-        border-radius: 3px;
-        background: #C9C5C0;
+        height: 4px;
+        background: var(--cam-black);
     }
 
     .cam-scroll {
@@ -792,21 +781,16 @@ body.cam #map {
     }
 
     .cam-eyebrow {
-        font-size: 11px;
+        font-size: 13px;
         margin-bottom: 4px;
     }
 
     .cam-title {
-        font-size: 20px;
+        font-size: 24px;
     }
 
     .cam-stats {
-        margin-top: 10px;
-        padding: 8px 0;
-    }
-
-    .cam-stat dd {
-        font-size: 22px;
+        margin-top: 8px;
     }
 
     /* Walk chips live in the top bar on phones */
@@ -817,6 +801,8 @@ body.cam #map {
 
     .cam-walks {
         margin-top: 14px;
+        padding-top: 0;
+        border-top: 0;
     }
 
     .cam-walk-info {

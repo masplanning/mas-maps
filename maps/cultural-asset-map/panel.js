@@ -73,15 +73,13 @@
 
     function categoryInfo(value) {
         return api.categories.find((c) => c.value === value) ||
-            { value, color: "#999999", shape: "circle", key: "other" };
+            { value, color: "#999999", key: "other" };
     }
 
-    function symbolCanvas(category, scale) {
-        const c = categoryInfo(category);
-        const canvas = api.drawSymbol(c.shape, c.color, 3, scale || 0.8);
-        canvas.setAttribute("aria-hidden", "true");
-        canvas.classList.add("cam-symbol");
-        return canvas;
+    // A category's dot, in a fixed-width column so all dots align
+    function symbolCanvas(category) {
+        const canvas = api.drawSymbol(categoryInfo(category).color, 3, 0.8);
+        return el("span", { class: "cam-key-col cam-symbol", "aria-hidden": "true" }, [canvas]);
     }
 
     // A walk's name, only when it adds something beyond "Walk A"
@@ -194,15 +192,37 @@
 
         // ---- Stats (computed from the data)
         const walkLetters = new Set(state.assets.flatMap((a) => a.walks));
-        ui.stats = el("dl", { class: "cam-stats" }, [
-            stat(state.assets.length, "Assets"),
-            stat(walkLetters.size, "Walks")
-        ]);
+        ui.stats = el("p", {
+            class: "cam-stats",
+            text: `${state.assets.length} places, ${walkLetters.size} walks`
+        });
 
         // ---- Summary
-        const summary = el("div", { class: "cam-summary" },
-            (CONTENT.summary || []).map((text) => el("p", { text }))
-                .concat(CONTENT.sponsor ? [el("p", { class: "cam-sponsor", text: CONTENT.sponsor })] : []));
+        // First paragraph always shows; the rest opens with "Read more"
+        const labels = CONTENT.headings || {};
+        const [intro, ...rest] = CONTENT.summary || [];
+        const more = el("div", { id: "cam-more-text", hidden: true },
+            rest.map((text) => el("p", { text })));
+        const moreButton = el("button", {
+            class: "cam-more",
+            type: "button",
+            "aria-expanded": "false",
+            "aria-controls": "cam-more-text",
+            text: labels.readMore || "Read more",
+            onclick: () => {
+                more.hidden = !more.hidden;
+                moreButton.setAttribute("aria-expanded", String(!more.hidden));
+                moreButton.textContent = more.hidden
+                    ? labels.readMore || "Read more"
+                    : labels.readLess || "Read less";
+            }
+        });
+        const summary = el("div", { class: "cam-summary" }, [
+            intro ? el("p", { text: intro }) : null,
+            rest.length ? more : null,
+            rest.length ? moreButton : null,
+            CONTENT.sponsor ? el("p", { class: "cam-sponsor", text: CONTENT.sponsor }) : null
+        ]);
 
         // ---- Walks
         ui.panelChips = buildWalkChips("cam-chips");
@@ -223,7 +243,7 @@
                 "data-category": c.value,
                 onclick: () => toggleCategory(c.value)
             }, [
-                symbolCanvas(c.value, 0.88),
+                symbolCanvas(c.value),
                 el("span", { class: "cam-cat-label", text: c.value }),
                 el("span", { class: "cam-cat-count", text: String(count) }),
                 el("span", { class: "cam-cat-check", "aria-hidden": "true" })
@@ -279,7 +299,7 @@
                     onfocus: () => api.setHighlight(asset.id),
                     onblur: () => api.setHighlight(null)
                 }, [
-                    symbolCanvas(asset.category, 0.77),
+                    symbolCanvas(asset.category),
                     el("span", { class: "cam-item-name", text: asset.name })
                 ]);
                 const li = el("li", {}, [button]);
@@ -312,13 +332,6 @@
         const walkbar = document.getElementById("cam-walkbar");
         ui.barChips = buildWalkChips("cam-chips cam-chips-bar");
         walkbar.replaceChildren(ui.barChips);
-    }
-
-    function stat(value, label) {
-        return el("div", { class: "cam-stat" }, [
-            el("dt", { text: label }),
-            el("dd", { text: String(value) })
-        ]);
     }
 
     function buildWalkChips(className) {
@@ -510,10 +523,7 @@
             el("article", { class: "cam-card", "aria-labelledby": "cam-card-title" }, [
                 safePhoto ? el("img", { class: "cam-card-photo", src: safePhoto, alt: "", loading: "lazy" }) : null,
                 el("div", { class: "cam-card-tags" }, [
-                    el("span", { class: "cam-tag", style: `--tag-color: ${c.color}` }, [
-                        symbolCanvas(asset.category, 0.72),
-                        el("span", { text: asset.category })
-                    ])
+                    el("span", { class: "cam-tag", style: `--tag-color: ${c.color}`, text: asset.category })
                 ]),
                 Object.assign(heading, { id: "cam-card-title" }),
                 address ? el("p", { class: "cam-card-address", text: address }) : null,
@@ -721,9 +731,12 @@
             const sheet = state.sheet === "peek"
                 ? sheetHeights().peek
                 : Math.min(sheetHeights()[state.sheet], window.innerHeight * 0.5);
-            return { top, right: 28, bottom: sheet + 20, left: 28 };
+            const side = state.walk ? 72 : 28;   // room for stops' names
+            return { top, right: side, bottom: sheet + 20, left: side };
         }
-        return { top: 60, right: 70, bottom: 50, left: 60 };
+        // A selected walk needs extra room for its stops' names
+        const side = state.walk ? 130 : 65;
+        return { top: 60, right: side, bottom: 50, left: side };
     }
 
 
@@ -759,6 +772,9 @@
 
                 function toggleRow(id, swatchClass, label, checked, onChange) {
                     return el("label", { class: "cam-toggle", for: id }, [
+                        el("span", { class: "cam-key-col", "aria-hidden": "true" },
+                            [el("span", { class: `cam-swatch ${swatchClass}` })]),
+                        el("span", { class: "cam-toggle-label", text: label }),
                         el("input", {
                             type: "checkbox",
                             id,
@@ -767,9 +783,7 @@
                                 onChange(e.target.checked);
                                 announce(`${label} ${e.target.checked ? "shown" : "hidden"}.`);
                             }
-                        }),
-                        el("span", { class: `cam-swatch ${swatchClass}`, "aria-hidden": "true" }),
-                        el("span", { text: label })
+                        })
                     ]);
                 }
 
